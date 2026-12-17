@@ -1,0 +1,7 @@
+/config/database.php
+.env
+.env.*
+!.env.example
+*.log
+/test_connection.php
+/database/backups/
