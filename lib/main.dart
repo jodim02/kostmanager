@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'database.dart';
+import 'services/api_database.dart';
 import 'forms.dart';
 import 'login_page.dart';
 import 'rekap_pemasukan.dart';
@@ -252,7 +253,7 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final storage = KostDatabase();
+  final storage = KostApiDatabase();
   final scaffold = GlobalKey<ScaffoldState>();
 
   RowData? user;
