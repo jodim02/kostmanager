@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'database.dart';
+import 'services/api_database.dart';
 
 class RekapPemasukan extends StatefulWidget {
   const RekapPemasukan({
@@ -9,7 +10,7 @@ class RekapPemasukan extends StatefulWidget {
     required this.bulanAwal,
   });
 
-  final KostDatabase storage;
+  final KostApiDatabase storage;
 
   // Periode yang sedang dibuka di halaman Keuangan, misalnya 2026-07.
   final String bulanAwal;
