@@ -57,6 +57,7 @@ class KostDatabase {
       final account = fields([
         'nama_lengkap',
         'nama_kost',
+        'alamat_kost',
         'username',
         'email',
       ]);

@@ -6,6 +6,7 @@ class AuthService {
   static Future<void> register({
     required String namaLengkap,
     required String namaKost,
+    required String alamatKost,
     required String username,
     required String email,
     required String password,
@@ -13,6 +14,7 @@ class AuthService {
     await ApiService.post('auth/register.php', {
       'nama_lengkap': namaLengkap.trim(),
       'nama_kost': namaKost.trim(),
+      'alamat_kost': alamatKost,
       'username': username.trim(),
       'email': email.trim(),
       'password': password,

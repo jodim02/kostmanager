@@ -16,6 +16,7 @@ try {
     $fields = [
         "nama_lengkap" => 150,
         "nama_kost" => 150,
+        "alamat_kost" => 500,
         "username" => 100,
         "email" => 255
     ];
@@ -31,6 +32,7 @@ try {
 
     $nama = trim($data["nama_lengkap"]);
     $kost = trim($data["nama_kost"]);
+    $alamat_kost = trim($data["alamat_kost"] ?? "");
     $username = trim($data["username"]);
     $email = trim($data["email"]);
 
@@ -70,6 +72,7 @@ try {
         "UPDATE users
          SET nama_lengkap = ?,
              nama_kost = ?,
+             alamat_kost = ?,
              username = ?,
              email = ?
          WHERE id = ?"
@@ -78,6 +81,7 @@ try {
     $stmt->execute([
         $nama,
         $kost,
+        $alamat_kost,
         $username,
         $email,
         $userId

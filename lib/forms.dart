@@ -5,6 +5,7 @@ const labels = {
   'password': 'Kata Sandi',
   'nama_lengkap': 'Nama Lengkap',
   'nama_kost': 'Nama Kost',
+  'alamat_kost': 'Alamat Kost',
   'username': 'Username',
   'email': 'Email',
   'nomor_kamar': 'Nomor Kamar',
@@ -95,6 +96,7 @@ class _EntryFormState extends State<EntryForm> {
     final options = widget.choices[f];
     final secret = f == 'password' || f.contains('sandi');
     final date = ['tanggal_masuk', 'tanggal_bayar'].contains(f);
+    final address = f == 'alamat_kost';
     final numeric = ['harga_sewa', 'jumlah', 'tanggal_jatuh_tempo'].contains(f);
     final decoration = InputDecoration(
       labelText: labels[f],
@@ -130,9 +132,14 @@ class _EntryFormState extends State<EntryForm> {
     return TextFormField(
       controller: c,
       decoration: decoration,
+      minLines: address ? 2 : 1,
+      maxLines: address ? 3 : 1,
+      maxLength: address ? 500 : null,
       obscureText: secret && !visible.contains(f),
       readOnly: date,
-      keyboardType: numeric
+      keyboardType: address
+          ? TextInputType.multiline
+          : numeric
           ? TextInputType.number
           : f == 'email'
           ? TextInputType.emailAddress

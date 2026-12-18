@@ -29,9 +29,12 @@ function requireAuth($pdo)
     $tokenHash = hash("sha256", $token);
 
     $stmt = $pdo->prepare(
-        "SELECT user_id FROM auth_tokens
-         WHERE token_hash = ?
-         AND expires_at > NOW()"
+        "SELECT t.user_id
+         FROM auth_tokens t
+         INNER JOIN users u ON u.id = t.user_id
+         WHERE t.token_hash = ?
+         AND t.expires_at > NOW()
+         AND u.status_akun = 'approved'"
     );
 
     $stmt->execute([$tokenHash]);

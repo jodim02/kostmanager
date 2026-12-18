@@ -17,6 +17,7 @@ try {
             id,
             nama_lengkap,
             nama_kost,
+            alamat_kost,
             username,
             email,
             created_at

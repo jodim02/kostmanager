@@ -6,6 +6,10 @@ import 'services/api_database.dart';
 import 'forms.dart';
 import 'login_page.dart';
 import 'rekap_pemasukan.dart';
+import 'landing_page.dart';
+import 'admin_login_page.dart';
+import 'services/admin_service.dart';
+import 'admin_dashboard_page.dart';
 
 const blue = Color(0xff2563eb);
 const ink = Color(0xff1e293b);
@@ -231,15 +235,7 @@ void main() {
           ),
         ),
       ),
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xffe5e7f0),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: child!,
-          ),
-        ),
-      ),
+
       home: const Home(),
     ),
   );
@@ -268,6 +264,9 @@ class _HomeState extends State<Home> {
   int tab = 0;
   bool register = false;
   bool busy = false;
+  bool showLanding = true;
+  bool showAdminLogin = false;
+  Map<String, dynamic>? adminUser;
 
   List<RowData> get bills {
     final result = [...tenants];
@@ -390,6 +389,7 @@ class _HomeState extends State<Home> {
         tenants = [];
         tab = 0;
         register = false;
+        showLanding = true;
         filter = 'Semua';
         search = '';
         month = period(DateTime.now());
@@ -696,8 +696,12 @@ class _HomeState extends State<Home> {
                     key: ValueKey(register),
                     fields: register
                         ? [
-                            'nama_lengkap', 'nama_kost', 'username',
-                            'email', 'password',
+                            'nama_lengkap',
+                            'nama_kost',
+                            'alamat_kost',
+                            'username',
+                            'email',
+                            'password',
                           ]
                         : ['identity', 'password'],
                     submit: register ? 'Daftar Sekarang' : 'Masuk',
@@ -705,7 +709,9 @@ class _HomeState extends State<Home> {
                       if (register) {
                         await storage.call('register', data);
                         if (mounted) setState(() => register = false);
-                        message('Pendaftaran berhasil. Silakan masuk.');
+                        message(
+                          'Pendaftaran berhasil. Tunggu persetujuan administrator sebelum login.',
+                        );
                       } else {
                         await storage.call('login', data);
                         await reload(forMonth: period(DateTime.now()));
@@ -1123,6 +1129,8 @@ class _HomeState extends State<Home> {
   }
 
   Widget identityField(String title, String key) {
+    final value = user![key]?.toString().trim() ?? '';
+
     return stack([
       small(title, ink),
       Container(
@@ -1132,7 +1140,10 @@ class _HomeState extends State<Home> {
           border: Border.all(color: const Color(0xffe8edf4)),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: small(user![key].toString(), ink),
+        child: small(
+          value.isEmpty ? 'Belum diisi' : value,
+          ink,
+        ),
       ),
     ]);
   }
@@ -1164,6 +1175,7 @@ class _HomeState extends State<Home> {
           ),
           identityField('Nama Lengkap Pemilik', 'nama_lengkap'),
           identityField('Nama Properti Kost', 'nama_kost'),
+          identityField('Alamat Kost', 'alamat_kost'),
           across([
             identityField('Username', 'username'),
             identityField('Email', 'email'),
@@ -1175,7 +1187,13 @@ class _HomeState extends State<Home> {
             () => edit(
               'Edit Profil',
               'profile',
-              ['nama_lengkap', 'nama_kost', 'username', 'email'],
+              [
+                'nama_lengkap',
+                'nama_kost',
+                'alamat_kost',
+                'username',
+                'email',
+              ],
               initial: user!,
             ),
           ),
@@ -1302,9 +1320,121 @@ class _HomeState extends State<Home> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (user == null) return auth();
+Widget adminDashboard() {
+  return AdminDashboardPage(
+    admin: adminUser!,
+    onLogout: () async {
+      try {
+        await AdminService.logout();
+      } catch (e) {
+        if (mounted) {
+          message('Sesi lokal dihapus. Logout server gagal.');
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            adminUser = null;
+            showAdminLogin = false;
+            showLanding = true;
+            register = false;
+          });
+        }
+      }
+    },
+  );
+}
+
+@override
+Widget build(BuildContext context) {
+  if (adminUser != null) {
+    return adminDashboard();
+  }
+
+  if (user == null && showAdminLogin) {
+    return AdminLoginPage(
+      onBack: () {
+        setState(() {
+          showAdminLogin = false;
+          showLanding = true;
+        });
+      },
+      onLogin: (data) async {
+        final result = await AdminService.login(
+          identity: data['identity'].toString().trim(),
+          password: data['password'].toString(),
+        );
+
+        if (!mounted) return;
+
+        setState(() {
+          adminUser = result;
+          showAdminLogin = false;
+        });
+      },
+    );
+  }
+
+  if (user == null && showLanding) {
+
+    return LandingPage(
+      onOwnerLogin: () {
+        setState(() {
+          showLanding = false;
+          register = false;
+        });
+      },
+      onRegister: () {
+        setState(() {
+          showLanding = false;
+          register = true;
+        });
+      },
+      onAdminLogin: () {
+        setState(() {
+          showLanding = false;
+          showAdminLogin = true;
+        });
+      },
+    );
+  }
+
+  return ColoredBox(
+    color: const Color(0xffe5e7f0),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: user == null
+            ? Column(
+                children: [
+                  SafeArea(
+                    bottom: false,
+                    child: Material(
+                      color: Colors.white,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              showLanding = true;
+                              register = false;
+                            });
+                          },
+                          icon: const Icon(Icons.arrow_back),
+                          label: const Text('Kembali ke Beranda'),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: auth()),
+                ],
+              )
+            : buildOwnerPage(context),
+      ),
+    ),
+  );
+}
+
+Widget buildOwnerPage(BuildContext context) {
 
     final page = [dashboard, roomPage, finance, tenantPage, profile][tab];
 

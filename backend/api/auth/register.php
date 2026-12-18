@@ -14,6 +14,7 @@ try {
 
     $nama_lengkap = trim($data["nama_lengkap"] ?? "");
     $nama_kost = trim($data["nama_kost"] ?? "");
+    $alamat_kost = trim($data["alamat_kost"] ?? "");
     $username = trim($data["username"] ?? "");
     $email = trim($data["email"] ?? "");
     $password = $data["password"] ?? "";
@@ -22,6 +23,7 @@ try {
     if (
         $nama_lengkap === "" ||
         $nama_kost === "" ||
+        $alamat_kost === "" ||
         $username === "" ||
         $email === "" ||
         $password === ""
@@ -55,22 +57,36 @@ try {
     // Menyimpan akun
     $stmt = $pdo->prepare(
         "INSERT INTO users
-        (nama_lengkap, nama_kost, username, email, password_hash)
-        VALUES (?, ?, ?, ?, ?)"
+        (
+            nama_lengkap,
+            nama_kost,
+            alamat_kost,
+            username,
+            email,
+            password_hash,
+            status_akun
+        )
+        VALUES (?, ?, ?, ?, ?, ?, 'pending')"
     );
 
     $stmt->execute([
         $nama_lengkap,
         $nama_kost,
+        $alamat_kost,
         $username,
         $email,
         $hash
     ]);
 
-    response(true, "Registrasi berhasil.", [], 201);
+    response(
+        true,
+        "Registrasi berhasil. Menunggu persetujuan administrator.",
+        [],
+        201
+    );
 
 } catch (PDOException $e) {
-    if ($e->getCode() === "23000") {
+    if (($e->errorInfo[1] ?? 0) == 1062) {
         response(false, "Username atau email sudah dipakai.", [], 409);
     }
 

@@ -24,6 +24,7 @@ class KostApiDatabase {
           await AuthService.register(
             namaLengkap: value('nama_lengkap'),
             namaKost: value('nama_kost'),
+            alamatKost: value('alamat_kost'),
             username: value('username'),
             email: value('email'),
             password: args['password'] as String,
@@ -318,6 +319,7 @@ class KostApiDatabase {
                         {
                           'nama_lengkap': value('nama_lengkap'),
                           'nama_kost': value('nama_kost'),
+                          'alamat_kost': value('alamat_kost'),
                           'username': value('username'),
                           'email': value('email'),
                         },

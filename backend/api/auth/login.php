@@ -21,7 +21,7 @@ try {
 
     // Mencari akun
     $stmt = $pdo->prepare(
-        "SELECT id, password_hash FROM users
+        "SELECT id, password_hash, status_akun FROM users
          WHERE username = ? OR email = ?"
     );
 
@@ -38,6 +38,29 @@ try {
     // Memeriksa password
     if (!verifyPassword($password, $user["password_hash"])) {
         response(false, "Password salah.", [], 401);
+    }
+
+    // Memeriksa status akun
+    if ($user["status_akun"] === "pending") {
+        response(
+            false,
+            "Akun Anda sedang menunggu persetujuan administrator.",
+            [],
+            403
+        );
+    }
+
+    if ($user["status_akun"] === "rejected") {
+        response(
+            false,
+            "Pendaftaran akun Anda ditolak oleh administrator.",
+            [],
+            403
+        );
+    }
+
+    if ($user["status_akun"] !== "approved") {
+        response(false, "Akun tidak aktif.", [], 403);
     }
 
     // Membuat token autentikasi
