@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'password_reset_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.onLogin, required this.onRegister});
@@ -34,6 +35,16 @@ class _LoginPageState extends State<LoginPage> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+  Future<void> openPasswordReset() async {
+    if (busy) return;
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => PasswordResetPage(initialIdentity: identity.text.trim())),
+    );
+    if (!mounted || result != true) return;
+    password.clear();
+    setState(() => error = '');
+    info('Kata sandi berhasil diperbarui. Silakan login dengan kata sandi baru.');
   }
   Widget logo({bool header = false}) => Container(
     width: header ? 32 : 48, height: header ? 46 : 60,
@@ -76,7 +87,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 10), const Text('Kelola data kamar, tagihan penyewa, dan keuangan\ndalam satu pintu.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, height: 1.7, color: muted)),
               const SizedBox(height: 24), const Text('Username atau Email', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink)), const SizedBox(height: 5),
               field(identity, 'nama@pemilikkost.com atau admin_kost', Icons.mail_outline), const SizedBox(height: 12),
-              Row(children: [const Expanded(child: Text('Password / Kata Sandi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink))), link('Lupa Sandi?', () => info('Pemulihan kata sandi belum tersedia.'))]),
+              Row(children: [const Expanded(child: Text('Password / Kata Sandi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink))), link('Lupa Sandi?', openPasswordReset)]),
               field(password, 'Masukkan kata sandi akun', Icons.lock, secret: true),
               Row(children: [SizedBox(width: 22, height: 40, child: Checkbox(value: remember, onChanged: (v) { setState(() => remember = v ?? false); if (remember) info('Penyimpanan sesi belum tersedia.'); }, visualDensity: VisualDensity.compact)), const SizedBox(width: 6), const Text('Ingat Saya di perangkat ini', style: TextStyle(fontSize: 11, color: ink))]),
               if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(error, style: const TextStyle(color: Colors.red, fontSize: 12))),
