@@ -2,6 +2,7 @@
 <?php
 
 require_once __DIR__ . "/../../config/auth.php";
+require_once __DIR__ . "/../../config/catalog_fields.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     response(false, "Method tidak diizinkan.", [], 405);
@@ -12,6 +13,7 @@ try {
 
     $userId = requireAuth($pdo);
     $data = getInput();
+    $kontak = catalogContact($data);
 
     $fields = [
         "nama_lengkap" => 150,
@@ -73,6 +75,7 @@ try {
          SET nama_lengkap = ?,
              nama_kost = ?,
              alamat_kost = ?,
+             kontak_kost = COALESCE(?, kontak_kost),
              username = ?,
              email = ?
          WHERE id = ?"
@@ -82,6 +85,7 @@ try {
         $nama,
         $kost,
         $alamat_kost,
+        $kontak,
         $username,
         $email,
         $userId

@@ -116,6 +116,8 @@ class KostApiDatabase {
                 'tipe_kamar': value('tipe_kamar'),
                 'harga_sewa': harga,
                 'status': value('status'),
+                for (final key in ['foto_url', 'fasilitas', 'deskripsi'])
+                  if (args.containsKey(key)) key: args[key]?.toString().trim() ?? '',
               };
 
               if (id == null) {
@@ -320,6 +322,8 @@ class KostApiDatabase {
                           'nama_lengkap': value('nama_lengkap'),
                           'nama_kost': value('nama_kost'),
                           'alamat_kost': value('alamat_kost'),
+                          if (args.containsKey('kontak_kost'))
+                            'kontak_kost': args['kontak_kost']?.toString().trim() ?? '',
                           'username': value('username'),
                           'email': value('email'),
                         },

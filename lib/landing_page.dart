@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'public_catalog.dart';
 
-class LandingPage extends StatelessWidget {
+class LandingPage extends StatefulWidget {
   const LandingPage({
     super.key,
     required this.onOwnerLogin,
@@ -13,6 +14,26 @@ class LandingPage extends StatelessWidget {
   final VoidCallback onRegister;
   final VoidCallback onAdminLogin;
   final String? illustrationAsset;
+
+  @override
+  State<LandingPage> createState() => _LandingPageState();
+}
+
+class _LandingPageState extends State<LandingPage> {
+  final _catalogKey = GlobalKey();
+  VoidCallback get onOwnerLogin => widget.onOwnerLogin;
+  VoidCallback get onRegister => widget.onRegister;
+  VoidCallback get onAdminLogin => widget.onAdminLogin;
+  String? get illustrationAsset => widget.illustrationAsset;
+
+  void _openCatalog() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _catalogKey.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350));
+      }
+    });
+  }
 
   static const _blue = Color(0xff2563eb);
   static const _ink = Color(0xff13213d);
@@ -139,6 +160,7 @@ class LandingPage extends StatelessWidget {
             _menu(Icons.home_outlined, 'Beranda', () {
               if (drawerContext != null) Navigator.pop(drawerContext);
             }, selected: true),
+            _menu(Icons.search, 'Daftar Kost', () => action(_openCatalog)),
             _menu(Icons.grid_view_outlined, 'Fitur',
               () => action(() => _showFeatures(
                 context,
@@ -437,8 +459,10 @@ class LandingPage extends StatelessWidget {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1320),
-                      child: columns
-                        ? Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (columns) Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(flex: 7, child: _hero()),
@@ -446,7 +470,7 @@ class LandingPage extends StatelessWidget {
                               Expanded(flex: 4, child: _featureCard()),
                             ],
                           )
-                        : Column(
+                          else Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _hero(),
@@ -454,6 +478,10 @@ class LandingPage extends StatelessWidget {
                               _featureCard(),
                             ],
                           ),
+                          const SizedBox(height: 34),
+                          PublicCatalog(key: _catalogKey),
+                        ],
+                      ),
                     ),
                   ),
                 ),

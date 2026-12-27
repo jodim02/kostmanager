@@ -6,6 +6,10 @@ const labels = {
   'nama_lengkap': 'Nama Lengkap',
   'nama_kost': 'Nama Kost',
   'alamat_kost': 'Alamat Kost',
+  'kontak_kost': 'WhatsApp Kost (publik, opsional)',
+  'foto_url': 'URL Foto HTTPS (opsional)',
+  'fasilitas': 'Fasilitas Kamar (opsional)',
+  'deskripsi': 'Deskripsi Kamar (opsional)',
   'username': 'Username',
   'email': 'Email',
   'nomor_kamar': 'Nomor Kamar',
@@ -96,7 +100,8 @@ class _EntryFormState extends State<EntryForm> {
     final options = widget.choices[f];
     final secret = f == 'password' || f.contains('sandi');
     final date = ['tanggal_masuk', 'tanggal_bayar'].contains(f);
-    final address = f == 'alamat_kost';
+    final address = ['alamat_kost', 'fasilitas', 'deskripsi'].contains(f);
+    final optional = ['kontak_kost', 'foto_url', 'fasilitas', 'deskripsi'].contains(f);
     final numeric = ['harga_sewa', 'jumlah', 'tanggal_jatuh_tempo'].contains(f);
     final decoration = InputDecoration(
       labelText: labels[f],
@@ -134,7 +139,10 @@ class _EntryFormState extends State<EntryForm> {
       decoration: decoration,
       minLines: address ? 2 : 1,
       maxLines: address ? 3 : 1,
-      maxLength: address ? 500 : null,
+      maxLength: f == 'deskripsi' ? 2000 :
+          f == 'foto_url' ? 1000 :
+          f == 'kontak_kost' ? 25 :
+          address ? 500 : null,
       obscureText: secret && !visible.contains(f),
       readOnly: date,
       keyboardType: address
@@ -143,7 +151,7 @@ class _EntryFormState extends State<EntryForm> {
           ? TextInputType.number
           : f == 'email'
           ? TextInputType.emailAddress
-          : f == 'no_hp'
+          : (f == 'no_hp' || f == 'kontak_kost')
           ? TextInputType.phone
           : TextInputType.text,
       onTap: date
@@ -157,7 +165,17 @@ class _EntryFormState extends State<EntryForm> {
               if (d != null && mounted) c.text = iso(d);
             }
           : null,
-      validator: (v) => v == null || v.trim().isEmpty ? 'Wajib diisi' : null,
+      validator: (v) {
+        if (optional && (v == null || v.trim().isEmpty)) return null;
+        if (v == null || v.trim().isEmpty) return 'Wajib diisi';
+        if (f == 'foto_url') {
+          final uri = Uri.tryParse(v.trim());
+          if (uri == null || uri.scheme != 'https' || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
+            return 'Gunakan URL foto HTTPS yang valid';
+          }
+        }
+        return null;
+      },
     );
   }
 

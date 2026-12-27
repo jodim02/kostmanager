@@ -442,7 +442,10 @@ class _HomeState extends State<Home> {
     edit(
       room == null ? 'Tambah Kamar Baru' : 'Edit Kamar',
       'room',
-      ['nomor_kamar', 'tipe_kamar', 'harga_sewa', 'status'],
+      [
+        'nomor_kamar', 'tipe_kamar', 'harga_sewa', 'status',
+        'foto_url', 'fasilitas', 'deskripsi',
+      ],
       initial: room ?? {},
       extra: ifId(room),
       choices: {
@@ -1176,6 +1179,7 @@ class _HomeState extends State<Home> {
           identityField('Nama Lengkap Pemilik', 'nama_lengkap'),
           identityField('Nama Properti Kost', 'nama_kost'),
           identityField('Alamat Kost', 'alamat_kost'),
+          identityField('Kontak Kost (publik)', 'kontak_kost'),
           across([
             identityField('Username', 'username'),
             identityField('Email', 'email'),
@@ -1191,6 +1195,7 @@ class _HomeState extends State<Home> {
                 'nama_lengkap',
                 'nama_kost',
                 'alamat_kost',
+                'kontak_kost',
                 'username',
                 'email',
               ],

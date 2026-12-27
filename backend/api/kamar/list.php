@@ -14,7 +14,8 @@ try {
 
     $stmt = $pdo->prepare(
         "SELECT id, user_id, nomor_kamar,
-                tipe_kamar, harga_sewa, status
+                tipe_kamar, harga_sewa, status,
+                foto_url, fasilitas, deskripsi
          FROM kamar
          WHERE user_id = ?
          ORDER BY nomor_kamar ASC"

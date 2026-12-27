@@ -2,6 +2,7 @@
 <?php
 
 require_once __DIR__ . "/../../config/auth.php";
+require_once __DIR__ . "/../../config/catalog_fields.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     response(false, "Method tidak diizinkan.", [], 405);
@@ -12,6 +13,7 @@ try {
 
     $userId = requireAuth($pdo);
     $data = getInput();
+    [$foto, $fasilitas, $deskripsi] = catalogRoomFields($data);
 
     $nomor = trim($data["nomor_kamar"] ?? "");
     $tipe = trim($data["tipe_kamar"] ?? "");
@@ -35,8 +37,9 @@ try {
 
     $stmt = $pdo->prepare(
         "INSERT INTO kamar
-         (user_id, nomor_kamar, tipe_kamar, harga_sewa, status)
-         VALUES (?, ?, ?, ?, ?)"
+         (user_id, nomor_kamar, tipe_kamar, harga_sewa, status,
+          foto_url, fasilitas, deskripsi)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
     );
 
     $stmt->execute([
@@ -44,7 +47,10 @@ try {
         $nomor,
         $tipe,
         $harga,
-        $status
+        $status,
+        $foto,
+        $fasilitas,
+        $deskripsi
     ]);
 
     response(true, "Kamar berhasil ditambahkan.", [

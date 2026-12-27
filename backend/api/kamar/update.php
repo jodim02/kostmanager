@@ -2,6 +2,7 @@
 <?php
 
 require_once __DIR__ . "/../../config/auth.php";
+require_once __DIR__ . "/../../config/catalog_fields.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     response(false, "Method tidak diizinkan.", [], 405);
@@ -12,6 +13,7 @@ try {
 
     $userId = requireAuth($pdo);
     $data = getInput();
+    [$foto, $fasilitas, $deskripsi] = catalogRoomFields($data);
 
     $id = filter_var($data["id"] ?? null, FILTER_VALIDATE_INT);
     $nomor = trim($data["nomor_kamar"] ?? "");
@@ -74,7 +76,10 @@ try {
          SET nomor_kamar = ?,
              tipe_kamar = ?,
              harga_sewa = ?,
-             status = ?
+             status = ?,
+             foto_url = COALESCE(?, foto_url),
+             fasilitas = COALESCE(?, fasilitas),
+             deskripsi = COALESCE(?, deskripsi)
          WHERE id = ? AND user_id = ?"
     );
 
@@ -83,6 +88,9 @@ try {
         $tipe,
         $harga,
         $status,
+        $foto,
+        $fasilitas,
+        $deskripsi,
         $id,
         $userId
     ]);
