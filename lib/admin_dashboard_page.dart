@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'services/admin_service.dart';
 import 'admin_password_reset_page.dart';
+import 'admin_mitra_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({
@@ -427,6 +428,42 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _stats(stats),
+        const SizedBox(height: 16),
+
+        _panel(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: _iconBox(
+              Icons.groups_outlined,
+              blue,
+            ),
+            title: const Text(
+              'Manajemen Mitra Kost',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+            subtitle: const Text(
+              'Daftar mitra, detail, dan status akun.',
+            ),
+            trailing: const Icon(
+              Icons.chevron_right,
+              color: blue,
+            ),
+            onTap: _loggingOut || _processing.isNotEmpty
+                ? null
+                : () async {
+                    await Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const AdminMitraPage(),
+                      ),
+                    );
+
+                    if (mounted) await _refresh();
+                  },
+          ),
+        ),
         const SizedBox(height: 16),
         _panel(
           child: ListTile(
