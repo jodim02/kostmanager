@@ -320,11 +320,11 @@ class _AdminMitraDetailPageState extends State<AdminMitraDetailPage> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_error(e))));
       }
     } finally {
-      if (mounted) {
-        await _refresh();
-        if (mounted) setState(() => _busy = false);
+        if (mounted) {
+          setState(() => _busy = false);
+          await _refresh();
+        }
       }
-    }
   }
 
   Widget _field(String label, dynamic value) => Padding(
